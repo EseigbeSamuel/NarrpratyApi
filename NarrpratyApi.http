@@ -1,0 +1,11 @@
+@NarrpratyApi_HostAddress = http://localhost:5007
+
+GET {{NarrpratyApi_HostAddress}}/openapi/v1.json
+Accept: application/json
+
+###
+
+GET {{NarrpratyApi_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
