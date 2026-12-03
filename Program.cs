@@ -1,6 +1,7 @@
 using System.Text.Json.Serialization;
 using Microsoft.EntityFrameworkCore;
 using NarrpratyApi.Data;
+using NarrpratyApi.Modules.Property;
 using NarrpratyApi.Modules.User;
 using Scalar.AspNetCore;
 
@@ -21,6 +22,7 @@ builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseNpgsql(connectionString));
 
 builder.Services.AddUserModule();
+builder.Services.AddPropertyModule();
 
 var app = builder.Build();
 
@@ -35,5 +37,6 @@ if (app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 
 app.MapUserModule();
+app.MapPropertyModule();
 
 app.Run();
