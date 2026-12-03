@@ -1,5 +1,5 @@
-using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
+using NarrpratyApi.Common;
 
 namespace NarrpratyApi.Modules.User;
 
@@ -92,7 +92,7 @@ public static class UserEndpoints
         if (errors.Count > 0)
             return Results.ValidationProblem(errors);
 
-        var result = await userService.GetAllAsync(query, ct);
+        var result = await userService.GetUsersAsync(query, ct);
         return Results.Ok(result);
     }
 
@@ -102,7 +102,7 @@ public static class UserEndpoints
         IUserService userService,
         CancellationToken ct)
     {
-        var user = await userService.GetByIdAsync(id, includeDeleted, ct);
+        var user = await userService.GetUserByIdAsync(id, includeDeleted, ct);
         return user is not null
             ? Results.Ok(user)
             : Results.Problem(detail: $"User '{id}' was not found.", statusCode: StatusCodes.Status404NotFound);
@@ -113,7 +113,7 @@ public static class UserEndpoints
         IUserService userService,
         CancellationToken ct)
     {
-        var user = await userService.GetByEmailAsync(email, ct);
+        var user = await userService.GetUserByEmailAsync(email, ct);
         return user is not null
             ? Results.Ok(user)
             : Results.Problem(detail: $"User with email '{email}' was not found.", statusCode: StatusCodes.Status404NotFound);
@@ -129,7 +129,7 @@ public static class UserEndpoints
         if (errors.Count > 0)
             return Results.ValidationProblem(errors);
 
-        var result = await userService.CreateAsync(dto, ct);
+        var result = await userService.CreateUserAsync(dto, ct);
         return result.IsSuccess
             ? Results.CreatedAtRoute("GetUserById", new { id = result.Data!.Id }, result.Data)
             : ToProblemResult(result.StatusCode, result.Error);
@@ -146,7 +146,7 @@ public static class UserEndpoints
         if (errors.Count > 0)
             return Results.ValidationProblem(errors);
 
-        var result = await userService.UpdateAsync(id, dto, ct);
+        var result = await userService.UpdateUserAsync(id, dto, ct);
         return result.IsSuccess
             ? Results.Ok(result.Data)
             : ToProblemResult(result.StatusCode, result.Error);
@@ -163,7 +163,7 @@ public static class UserEndpoints
         if (errors.Count > 0)
             return Results.ValidationProblem(errors);
 
-        var result = await userService.PatchAsync(id, dto, ct);
+        var result = await userService.PatchUserAsync(id, dto, ct);
         return result.IsSuccess
             ? Results.Ok(result.Data)
             : ToProblemResult(result.StatusCode, result.Error);
@@ -183,7 +183,7 @@ public static class UserEndpoints
             });
         }
 
-        var result = await userService.UpdateStatusAsync(id, dto.Status, ct);
+        var result = await userService.UpdateUserStatusAsync(id, dto.Status, ct);
         return result.IsSuccess
             ? Results.Ok(result.Data)
             : ToProblemResult(result.StatusCode, result.Error);
@@ -200,7 +200,7 @@ public static class UserEndpoints
         if (errors.Count > 0)
             return Results.ValidationProblem(errors);
 
-        var result = await userService.ChangePasswordAsync(id, dto, ct);
+        var result = await userService.ChangeUserPasswordAsync(id, dto, ct);
         return result.IsSuccess
             ? Results.NoContent()
             : ToProblemResult(result.StatusCode, result.Error);
@@ -212,7 +212,7 @@ public static class UserEndpoints
         IUserService userService,
         CancellationToken ct)
     {
-        var result = await userService.DeleteAsync(id, permanent, ct);
+        var result = await userService.DeleteUserAsync(id, permanent, ct);
         return result.IsSuccess
             ? Results.NoContent()
             : ToProblemResult(result.StatusCode, result.Error);
@@ -223,7 +223,7 @@ public static class UserEndpoints
         IUserService userService,
         CancellationToken ct)
     {
-        var result = await userService.RestoreAsync(id, ct);
+        var result = await userService.RestoreUserAsync(id, ct);
         return result.IsSuccess
             ? Results.Ok(result.Data)
             : ToProblemResult(result.StatusCode, result.Error);

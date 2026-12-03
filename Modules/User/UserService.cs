@@ -1,5 +1,6 @@
 using System.Security.Cryptography;
 using Microsoft.EntityFrameworkCore;
+using NarrpratyApi.Common;
 using NarrpratyApi.Data;
 
 namespace NarrpratyApi.Modules.User;
@@ -10,7 +11,7 @@ public class UserService(AppDbContext db) : IUserService
     private const int KeySize = 32;
     private const int Iterations = 100_000;
 
-    public async Task<PagedResult<UserResponseDto>> GetAllAsync(UserQueryDto query, CancellationToken ct = default)
+    public async Task<PagedResult<UserResponseDto>> GetUsersAsync(UserQueryDto query, CancellationToken ct = default)
     {
         IQueryable<UserModal> usersQuery = db.Users.AsNoTracking();
 
@@ -48,7 +49,7 @@ public class UserService(AppDbContext db) : IUserService
         return new PagedResult<UserResponseDto>(items, totalCount, query.Page, query.PageSize);
     }
 
-    public async Task<UserResponseDto?> GetByIdAsync(Guid id, bool includeDeleted = false, CancellationToken ct = default)
+    public async Task<UserResponseDto?> GetUserByIdAsync(Guid id, bool includeDeleted = false, CancellationToken ct = default)
     {
         IQueryable<UserModal> query = db.Users.AsNoTracking();
         if (includeDeleted)
@@ -58,7 +59,7 @@ public class UserService(AppDbContext db) : IUserService
         return user?.ToResponseDto();
     }
 
-    public async Task<UserResponseDto?> GetByEmailAsync(string email, CancellationToken ct = default)
+    public async Task<UserResponseDto?> GetUserByEmailAsync(string email, CancellationToken ct = default)
     {
         var normalizedEmail = email.Trim().ToLowerInvariant();
         var user = await db.Users
@@ -68,7 +69,7 @@ public class UserService(AppDbContext db) : IUserService
         return user?.ToResponseDto();
     }
 
-    public async Task<ServiceResult<UserResponseDto>> CreateAsync(CreateUserDto dto, CancellationToken ct = default)
+    public async Task<ServiceResult<UserResponseDto>> CreateUserAsync(CreateUserDto dto, CancellationToken ct = default)
     {
         var normalizedEmail = dto.Email.Trim().ToLowerInvariant();
         var emailExists = await db.Users
@@ -87,7 +88,7 @@ public class UserService(AppDbContext db) : IUserService
         return ServiceResult<UserResponseDto>.Created(entity.ToResponseDto());
     }
 
-    public async Task<ServiceResult<UserResponseDto>> UpdateAsync(Guid id, UpdateUserDto dto, CancellationToken ct = default)
+    public async Task<ServiceResult<UserResponseDto>> UpdateUserAsync(Guid id, UpdateUserDto dto, CancellationToken ct = default)
     {
         var user = await db.Users.FirstOrDefaultAsync(u => u.Id == id, ct);
         if (user is null)
@@ -111,7 +112,7 @@ public class UserService(AppDbContext db) : IUserService
     }
     
 
-    public async Task<ServiceResult<UserResponseDto>> PatchAsync(Guid id, PatchUserDto dto, CancellationToken ct = default)
+    public async Task<ServiceResult<UserResponseDto>> PatchUserAsync(Guid id, PatchUserDto dto, CancellationToken ct = default)
     {
         var user = await db.Users.FirstOrDefaultAsync(u => u.Id == id, ct);
         if (user is null)
@@ -137,7 +138,7 @@ public class UserService(AppDbContext db) : IUserService
         return ServiceResult<UserResponseDto>.Ok(user.ToResponseDto());
     }
 
-    public async Task<ServiceResult<UserResponseDto>> UpdateStatusAsync(Guid id, UserStatus status, CancellationToken ct = default)
+    public async Task<ServiceResult<UserResponseDto>> UpdateUserStatusAsync(Guid id, UserStatus status, CancellationToken ct = default)
     {
         var user = await db.Users.FirstOrDefaultAsync(u => u.Id == id, ct);
         if (user is null)
@@ -150,7 +151,7 @@ public class UserService(AppDbContext db) : IUserService
         return ServiceResult<UserResponseDto>.Ok(user.ToResponseDto());
     }
 
-    public async Task<ServiceResult> ChangePasswordAsync(Guid id, ChangePasswordDto dto, CancellationToken ct = default)
+    public async Task<ServiceResult> ChangeUserPasswordAsync(Guid id, ChangePasswordDto dto, CancellationToken ct = default)
     {
         var user = await db.Users.FirstOrDefaultAsync(u => u.Id == id, ct);
         if (user is null)
@@ -166,7 +167,7 @@ public class UserService(AppDbContext db) : IUserService
         return ServiceResult.NoContent();
     }
 
-    public async Task<ServiceResult> DeleteAsync(Guid id, bool permanent = false, CancellationToken ct = default)
+    public async Task<ServiceResult> DeleteUserAsync(Guid id, bool permanent = false, CancellationToken ct = default)
     {
         IQueryable<UserModal> query = db.Users;
         if (permanent)
@@ -192,7 +193,7 @@ public class UserService(AppDbContext db) : IUserService
         return ServiceResult.NoContent();
     }
 
-    public async Task<ServiceResult<UserResponseDto>> RestoreAsync(Guid id, CancellationToken ct = default)
+    public async Task<ServiceResult<UserResponseDto>> RestoreUserAsync(Guid id, CancellationToken ct = default)
     {
         var user = await db.Users
             .IgnoreQueryFilters()
