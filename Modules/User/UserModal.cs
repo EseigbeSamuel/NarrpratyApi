@@ -12,6 +12,10 @@ public class UserModal
     public UserRole Role { get; set; } = UserRole.PortfolioManager;
     public UserStatus Status { get; set; } = UserStatus.Active;
     public bool IsEmailVerified { get; set; }
+    public bool MfaEnabled { get; set; }
+    public string? MfaSecretEncrypted { get; set; }
+    public int FailedLoginAttempts { get; set; }
+    public DateTimeOffset? LockoutEndAt { get; set; }
     public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;
     public DateTimeOffset UpdatedAt { get; set; } = DateTimeOffset.UtcNow;
     public DateTimeOffset? LastLoginAt { get; set; }
